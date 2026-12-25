@@ -12,3 +12,15 @@ cep:
 https://viacep.com.br/ws/01001000/json/
 ===============================================
 https://gemini.google.com/app/77aaa12ce94925ef
+
+--======================= SQL ===================
+
+Select
+ c.id, c.name, c.email,
+ e.id, e.localidade,e.bairro,e.logradouro,
+e.estado, e.uf
+from Contact c
+inner join Endereco e
+on c.endereco_id = e.id;
+
+

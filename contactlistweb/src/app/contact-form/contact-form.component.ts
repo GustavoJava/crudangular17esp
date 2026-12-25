@@ -1,11 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -153,4 +148,13 @@ export default class ContactFormComponent implements OnInit {
       },
     });
   }
+
+  get cardTitle(): string {
+    if (!this.contact) return 'Novo contato';
+    return this.isVisualizar
+      ? 'Informações - Contato'
+      : `Editar ${this.contact.name}`;
+  }
+
+
 }
