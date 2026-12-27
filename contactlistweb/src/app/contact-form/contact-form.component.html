@@ -166,13 +166,17 @@
           @if(!isVisualizar){
             <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
               @if(contact) {
-                <mat-icon>save</mat-icon>
+                <ng-container>
+                  <mat-icon>save</mat-icon>
                   Atualizar
-              }@else {
-              <mat-icon>add</mat-icon>
+                </ng-container>
+              } @else {
+                <ng-container>
+                  <mat-icon>add</mat-icon>
                   Salvar
-            }
-          </button>
+                </ng-container>
+              }
+            </button>
           }
         </div>
 
