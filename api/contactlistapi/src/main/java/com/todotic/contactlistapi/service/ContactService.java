@@ -1,14 +1,14 @@
 package com.todotic.contactlistapi.service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.TypedSort;
 import org.springframework.stereotype.Service;
 
 import com.todotic.contactlistapi.dto.ContactDTO;
+import com.todotic.contactlistapi.dto.ContactFilterDTO;
 import com.todotic.contactlistapi.entity.Contact;
 import com.todotic.contactlistapi.entity.Endereco;
 import com.todotic.contactlistapi.exception.RecordNotFoundException;
@@ -16,7 +16,7 @@ import com.todotic.contactlistapi.mapper.ContactMapper;
 import com.todotic.contactlistapi.repository.ContactRepository;
 import com.todotic.contactlistapi.repository.EnderecoRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ContactService {
@@ -30,14 +30,41 @@ public class ContactService {
 	@Autowired
 	private ContactMapper contactMapper;
 	
-	@Transactional
-	public List<ContactDTO> findAll() {
-	    // 1. Cria um Sort tipado para a entidade Contact
-	    TypedSort<Contact> sort = Sort.sort(Contact.class);
+	@Transactional(readOnly = true)
+	public Page<ContactDTO> findAll(ContactFilterDTO contactFilterDTO, Pageable pageable) {
+	    Pageable effectivePageable = (pageable != null && pageable.getSort().isSorted())
+	        ? pageable
+	        : PageRequest.of(
+	            pageable != null ? pageable.getPageNumber() : 0,
+	            pageable != null ? pageable.getPageSize() : 10,
+	            Sort.sort(Contact.class).by(Contact::getName)
+	          );
+
+	    ContactFilterDTO filter = normalizeFilter(contactFilterDTO);
+
+	    if (filter.isEmpty()) {
+	        return contactRepository.findAll(effectivePageable)
+	                .map(contactMapper::toDTO);
+	    }
+
+	    return contactRepository.searchContacts(filter, effectivePageable)
+	            .map(contactMapper::toDTO);
+	}
+
+	private ContactFilterDTO normalizeFilter(ContactFilterDTO filter) {
+		
+	    if (filter == null) {
+	        return new ContactFilterDTO();
+	    }
 	    
-	    return this.contactRepository.findAll(sort.by(Contact::getName))
-	               .stream().map(this.contactMapper::toDTO)
-	               .collect(Collectors.toList());
+	    ContactFilterDTO filtered = ContactFilterDTO.builder()
+	            .name(filter.getName())
+	            .email(filter.getEmail())
+	            .uf(filter.getUf())
+	            .localidade(filter.getLocalidade())
+	            .build();
+	    filtered.normalize();
+	    return filtered;
 	}
 
 	@Transactional

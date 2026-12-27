@@ -59,6 +59,28 @@
   }
 }
 
+.filters-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 0.75rem;
+  align-items: flex-start;
+
+  mat-form-field {
+    // Reduz a altura extra reservada para hints/erros abaixo do input
+    --mat-form-field-subscript-height: 0px;
+    margin-bottom: 0;
+  }
+}
+
+.filters-actions {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -16px; // Ajuste fino para colar mais no input de Localidade
+}
+
 /* 2. Visibilidade em Telas Maiores: DESKTOP (>= 768px) */
 @media (min-width: 768px) {
   .table-desktop {
