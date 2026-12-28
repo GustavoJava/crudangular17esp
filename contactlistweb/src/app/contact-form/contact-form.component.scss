@@ -37,6 +37,9 @@ mat-tab-group {
     /* Sombra projetada para a parte inferior (eixo Y positivo) */
     box-shadow: 2px 7px 9px #d0d0d0 !important;
 
+    /* Declarado antes das regras aninhadas para evitar o aviso mixed-decls do Sass */
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+
     mat-card-header {
       margin-bottom: 1rem;
 
@@ -109,6 +112,10 @@ mat-tab-group {
       button {
         width: 100%;
         border-radius: 0 !important; // Mantém o padrão de cantos retos
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
 
         ::ng-deep .mdc-button__label {
           display: inline-flex;
@@ -116,11 +123,6 @@ mat-tab-group {
           justify-content: center;
           gap: 6px;
         }
-
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
 
         mat-icon {
           font-size: 18px;
@@ -142,8 +144,6 @@ mat-tab-group {
         }
       }
     }
-
-    transition: all 0.3s ease;
   }
 }
 
