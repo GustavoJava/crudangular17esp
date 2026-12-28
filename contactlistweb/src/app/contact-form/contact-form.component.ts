@@ -44,6 +44,7 @@ export default class ContactFormComponent implements OnInit {
   form!: FormGroup;
   contact?: ContactDTO;
   errors: string[] = [];
+  isCepInValido = false;
 
   isVisualizar = false;
   acao: string | undefined;
@@ -109,20 +110,53 @@ export default class ContactFormComponent implements OnInit {
       next: (endereco: EnderecoDTO) => {
         if (!endereco.erro) {
           this.form.get('endereco')?.patchValue(endereco);
+          this.isCepInValido = false;
         } else {
           this.messageService.errorMessage(`CEP ${cep} não encontrado!`);
+          this.isCepInValido = true;
+          this.resetEndereco();
         }
       },
       error: () => {
         this.messageService.errorMessage(`Erro ao consultar o CEP ${cep}.`);
+        this.isCepInValido = true;
       },
     });
   }
 
+  private resetEndereco(): void {
+    const enderecoGroup = this.form.get('endereco') as FormGroup;
+
+    if (!enderecoGroup) {
+      return;
+    }
+
+    const cepNaoEncontrado = enderecoGroup.get('cep')?.value;
+    this.form.get('endereco')?.invalid;
+
+    enderecoGroup.reset({
+      cep: cepNaoEncontrado,
+      logradouro: '',
+      complemento: '',
+      unidade: '',
+      bairro: '',
+      localidade: '',
+      uf: '',
+      estado: '',
+      regiao: '',
+      ibge: '',
+      gia: '',
+      ddd: '',
+      siafi: ''
+    });
+
+  }
+
   save(): void {
 
-    if (this.form.invalid) {
+    if (this.isCepInValido || this.form.invalid) {
       this.form.markAllAsTouched();
+      this.messageService.errorMessage('Verifique os dados do formulário e o CEP antes de salvar.');
       return;
     }
 

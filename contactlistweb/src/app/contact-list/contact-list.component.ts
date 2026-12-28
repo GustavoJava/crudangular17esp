@@ -53,7 +53,6 @@ export default class ContactListComponent implements OnInit {
   displayedColumns: string[] = ['id', 'name', 'email', 'createdAt', 'actions'];
 
   filterForm = this.fb.nonNullable.group({
-    // filter: [''],
     name: [''],
     email: [''],
     uf: [''],

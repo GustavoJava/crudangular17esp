@@ -164,7 +164,7 @@
              Cancelar
           </button>
           @if(!isVisualizar){
-            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || form.get('endereco')?.invalid || isCepInValido">
               @if(contact) {
                 <ng-container>
                   <mat-icon>save</mat-icon>
