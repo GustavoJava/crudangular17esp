@@ -6,8 +6,45 @@
     </button>
   </div>
 
-  @if (contacts.length > 0) {
-    <span class="contacts-count">{{contacts.length}} pessoa(s) cadastrada(s)</span>
+  <!-- FILTROS COM FORM -->
+  <form [formGroup]="filterForm" (ngSubmit)="onSearchSubmit()" class="filters-form d-flex flex-wrap gap-2 mb-3">
+    <mat-form-field appearance="outline" style="min-width: 180px;">
+      <mat-label>Nome</mat-label>
+      <input matInput type="text" formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="min-width: 200px;">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="text" formControlName="email" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="min-width: 120px;">
+      <mat-label>UF</mat-label>
+      <mat-select formControlName="uf">
+        <mat-option value="">Todas</mat-option>
+        @for (uf of ufs; track uf) {
+          <mat-option [value]="uf">{{ uf }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="min-width: 180px;">
+      <mat-label>Cidade / Localidade</mat-label>
+      <input matInput type="text" formControlName="localidade" placeholder="Ex: Goiânia" />
+    </mat-form-field>
+
+    <div class="filters-actions">
+      <button mat-raised-button color="primary" type="submit">
+        <mat-icon>filter_list</mat-icon> Filtrar
+      </button>
+      <button mat-stroked-button type="button" (click)="clearFilters()">
+        Limpar
+      </button>
+    </div>
+  </form>
+
+  @if (totalElements > 0) {
+    <span class="contacts-count">{{ totalElements }} pessoa(s) encontradas(s)</span>
 
     <!-- TABELA DESKTOP -->
     <div class="table-desktop mat-elevation-z2">
@@ -56,6 +93,15 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
+
+      <mat-paginator
+        [length]="totalElements"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
     </div>
 
     <!-- CARDS MOBILE -->
@@ -85,10 +131,18 @@
           </mat-card-actions>
         </mat-card>
       }
+
+      <mat-paginator
+        [length]="totalElements"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        (page)="onPageChange($event)">
+      </mat-paginator>
     </div>
   } @else {
     <div class="empty-message">
-      Nenhum contato encontrado.
+      {{ hasActiveFilter() ? 'Nenhum contato encontrado para os filtros informados.' : 'Nenhum contato encontrado.' }}
     </div>
   }
 </div>
